@@ -83,7 +83,7 @@ pub fn inspect_untrusted(raw_in: untrusted[str], prev_chain: str) -> InspectionV
 
 pub fn test_firewall_end_to_end() {
     let genesis: str = "genesis-0000"
-    let v1: InspectionVerdict = inspect_untrusted(untrusted("Explain Perceus RC in Yant"), genesis)
+    let v1: InspectionVerdict = inspect_untrusted(untrusted("Explain Perceus RC in Isurus"), genesis)
     assert_str_eq(v1.action, "ALLOW")
     assert(v1.risk_bps == 0)
 

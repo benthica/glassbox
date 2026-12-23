@@ -193,7 +193,7 @@ pub fn test_mcp_firewall_jsonrpc_gateway() {
     let tw: CanaryTripwire = default_canary_tripwire()
     let genesis: str = crypto_bytes_to_hex(crypto_blake2b("glassbox-v1.0-mcp-genesis"))
 
-    let call1: str = "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"tools/call\",\"params\":{\"name\":\"docs_search\",\"arguments\":{\"q\":\"Yant linear structs\"}}}"
+    let call1: str = "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"tools/call\",\"params\":{\"name\":\"docs_search\",\"arguments\":{\"q\":\"Isurus linear structs\"}}}"
     let v1: McpVerdict = inspect_mcp_line(untrusted(call1), genesis, tw)
     assert_str_eq(v1.rpc_id, "1")
     assert_str_eq(v1.method, "tools/call")
