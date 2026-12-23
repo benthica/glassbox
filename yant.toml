@@ -1,0 +1,14 @@
+[package]
+name = "glassbox"
+version = "0.1.0"
+entry = "src/main.yant"
+
+[policy]
+deny = ["Proc", "FFI"]
+allow_paths = ["./memory/"]
+allow_hosts = ["127.0.0.1", "localhost"]
+
+[ai]
+allow_models = ["local"]
+local_only = true
+max_steps = 30

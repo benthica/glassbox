@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" width="960" height="310">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#134E4A"/>
+    </marker>
+    <marker id="arrow-ochre" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="310" rx="12" fill="#F7F8FA" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect width="960" height="310" rx="12" fill="url(#grid)" opacity="0.65"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="912" height="44" rx="8" fill="#134E4A"/>
+  <text x="42" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">GLASSBOX v0.1 — AI PROMPT FIREWALL &amp; HONEY DECEPTION PIPELINE</text>
+  <text x="918" y="44" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#CCFBF1">Pure Yant v2.9 • Zero-Dep • Perceus RC=0</text>
+
+  <!-- Stage 1: Untrusted Input -->
+  <rect x="24" y="96" width="175" height="122" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+  <rect x="24" y="96" width="175" height="28" rx="10" fill="#475569"/>
+  <text x="111" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FFFFFF">1. TAINT BOUNDARY</text>
+  <text x="111" y="148" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#1E293B">untrusted[str]</text>
+  <text x="111" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Incoming User Prompt</text>
+  <text x="111" y="192" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#64748B">BLAKE2b Fingerprint</text>
+
+  <line x1="199" y1="157" x2="237" y2="157" stroke="#134E4A" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+  <!-- Stage 2: Pure Rules & Closures -->
+  <rect x="242" y="96" width="210" height="122" rx="10" fill="#FFFFFF" stroke="#134E4A" stroke-width="2"/>
+  <rect x="242" y="96" width="210" height="28" rx="10" fill="#134E4A"/>
+  <text x="347" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FFFFFF">2. PURE RULE ENGINE</text>
+  <text x="347" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#134E4A">trait PromptRule [R: PromptRule]</text>
+  <text x="347" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#334155">Injection • Exfil • Jailbreak</text>
+  <text x="347" y="188" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#0F766E">Capturing Closures (uses [])</text>
+  <text x="347" y="205" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#64748B">SMT2: 0 &lt;= risk_bps &lt;= 10000</text>
+
+  <line x1="452" y1="157" x2="490" y2="157" stroke="#134E4A" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+  <!-- Stage 3: Uncertain Gate + Linear Audit -->
+  <rect x="495" y="96" width="200" height="122" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+  <rect x="495" y="96" width="200" height="28" rx="10" fill="#B45309"/>
+  <text x="595" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FFFFFF">3. DECISION &amp; AUDIT</text>
+  <text x="595" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400E">uncertain[str] (E248)</text>
+  <text x="595" y="168" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#334155">linear struct AuditReceipt</text>
+  <text x="595" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#64748B">Compile-time sealed into</text>
+  <text x="595" y="205" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#B45309">BLAKE2b-256 Chain</text>
+
+  <!-- Branches to 3 Outcomes -->
+  <line x1="695" y1="125" x2="735" y2="105" stroke="#134E4A" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <line x1="695" y1="157" x2="735" y2="157" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-ochre)"/>
+  <line x1="695" y1="189" x2="735" y2="210" stroke="#B45309" stroke-width="2" marker-end="url(#arrow-ochre)"/>
+
+  <!-- Outcome 1: Allow -->
+  <rect x="740" y="84" width="196" height="42" rx="8" fill="#CCFBF1" stroke="#134E4A" stroke-width="1.5"/>
+  <text x="838" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#134E4A">ALLOW (&lt; 3500 bps)</text>
+  <text x="838" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#115E59">Clean prompt cleared</text>
+
+  <!-- Outcome 2: Escalate -->
+  <rect x="740" y="136" width="196" height="42" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+  <text x="838" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#92400E">HUMAN_APPROVE</text>
+  <text x="838" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#B45309">Ambiguous (0.55 &lt; 0.80)</text>
+
+  <!-- Outcome 3: Honey Tarpit -->
+  <rect x="740" y="188" width="196" height="48" rx="8" fill="#FEE2E2" stroke="#991B1B" stroke-width="1.5"/>
+  <text x="838" y="206" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#991B1B">HONEY_TARPIT (&gt;= 7000)</text>
+  <text x="838" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#7F1D1D">Plausible Decoy + secret[str] Canary</text>
+
+  <!-- Footer bar -->
+  <rect x="24" y="254" width="912" height="36" rx="8" fill="#E2E8F0"/>
+  <text x="480" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#334155">Output: Live X-Ray HTML/SVG Snapshot (./memory/glassbox_xray.html)  •  Air-gapped Deception.Alert Lure  •  Zero Leaks (rc_live == 0)</text>
+</svg>

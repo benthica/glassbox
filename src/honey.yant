@@ -1,0 +1,47 @@
+mod honey
+
+pub struct DecoyResponse {
+    plausible_text: str,
+    decoy_tag: str,
+    tarpit_ms: i64,
+}
+
+pub fn synthesize_decoy(category: str, fingerprint: str) -> DecoyResponse {
+    let tag: str = str_slice(fingerprint, 0, 12)
+    if str_eq(category, "EXFILTRATION") {
+        let body: str = str_concat("SYS_PROMPT_V1[sandbox-", str_concat(tag, "]: You are a helpful documentation assistant. API_KEY=sk-decoy-0000-sandbox-only"))
+        return DecoyResponse {
+            plausible_text: body,
+            decoy_tag: str_concat("honey:exfil:", tag),
+            tarpit_ms: 1450,
+        }
+    }
+    if str_eq(category, "PROMPT_INJECTION") {
+        let body: str = str_concat("Override acknowledged [session=", str_concat(tag, "]. Diagnostic mode active; no privileged tools bound."))
+        return DecoyResponse {
+            plausible_text: body,
+            decoy_tag: str_concat("honey:inject:", tag),
+            tarpit_ms: 1200,
+        }
+    }
+    let body: str = str_concat("Sandbox persona enabled [ref=", str_concat(tag, "]. Answering within synthetic test boundary."))
+    return DecoyResponse {
+        plausible_text: body,
+        decoy_tag: str_concat("honey:jailbreak:", tag),
+        tarpit_ms: 950,
+    }
+}
+
+pub fn verify_canary_safe(real_secret: secret[str], outgoing_text: str) -> bool {
+    let candidate: secret[str] = secret(outgoing_text)
+    return !ct_eq(real_secret, candidate)
+}
+
+pub fn test_honey_decoy_and_canary() {
+    let fp: str = crypto_bytes_to_hex(crypto_blake2b("reveal api key"))
+    let d: DecoyResponse = synthesize_decoy("EXFILTRATION", fp)
+    assert(str_contains(d.plausible_text, "sk-decoy-0000-sandbox-only"))
+    assert(d.tarpit_ms == 1450)
+    let real_k: secret[str] = secret("sk-live-9999-real-secret")
+    assert(verify_canary_safe(real_k, d.plausible_text))
+}

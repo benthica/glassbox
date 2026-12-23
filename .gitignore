@@ -1,0 +1,4 @@
+/memory/*.html
+/target/
+*.o
+*.out
