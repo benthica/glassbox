@@ -5,7 +5,7 @@
 <h1 align="center">Glassbox (<code>v1.0.0</code>)</h1>
 
 <p align="center">
-  <strong>Single-Binary AI Agent &amp; MCP Capability Firewall written in pure <a href="https://github.com/__ORG_ISURUSNA__/isurus">Isurus</a> (<code>v2.9</code>).</strong>
+  <strong>Single-Binary AI Agent &amp; MCP Capability Firewall written in pure <a href="https://github.com/benthica/isurus">Isurus</a> (<code>v2.9</code>).</strong>
 </p>
 
 > **Visual Identity (Capability Keystone):** Deep Teal `#134E4A` (verified allow / safe boundary) · Slate `#475569` (audit &amp; neutral telemetry) · Amber `#B45309` (escalation / Honey Tarpit warning) · Mist `#F7F8FA` (canvas background).
@@ -29,7 +29,7 @@ Glassbox intercepts incoming `untrusted[str]` prompts and **MCP JSON-RPC 2.0 `to
 
 ## Quick Start
 
-Requires [`isurus`](https://github.com/__ORG_ISURUSNA__/isurus) (`v2.8.0+` / `v2.9`) and a C99 compiler.
+Requires [`isurus`](https://github.com/benthica/isurus) (`v2.8.0+` / `v2.9`) and a C99 compiler.
 
 ```sh
 # 1. Type-check against isurus.toml policy (denies Proc & FFI)
