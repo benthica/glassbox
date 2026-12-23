@@ -1,45 +1,63 @@
 mod xray_svg
-import firewall
+import batch
 
-pub fn render_xray_html(
-    allowed: i64,
-    escalated: i64,
-    tarpitted: i64,
-    chain_tail: str,
-    last_cat: str,
-    last_action: str
-) -> str {
-    let short_chain: str = str_slice(chain_tail, 0, 16)
-    let h1: str = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Glassbox X-Ray — AI Prompt Firewall</title>"
-    let h2: str = "<style>body{margin:0;background:#F7F8FA;color:#1E293B;font-family:system-ui,-apple-system,sans-serif;padding:28px}.wrap{max-width:960px;margin:0 auto}.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #134E4A;padding-bottom:12px;margin-bottom:20px}h1{margin:0;color:#134E4A;font-size:24px}.tag{font-family:monospace;font-size:13px;color:#475569;background:#E2E8F0;padding:4px 10px;border-radius:6px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.card{background:#FFF;border:1px solid #CBD5E1;border-radius:10px;padding:16px}.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#64748B}.val{font-size:30px;font-weight:700;margin-top:6px}.ok{color:#134E4A}.warn{color:#B45309}.trap{color:#991B1B}.svgbox{background:#FFF;border:1px solid #CBD5E1;border-radius:10px;padding:16px}</style></head><body><div class=\"wrap\">"
-    let h3: str = str_concat("<div class=\"hdr\"><h1>Glassbox X-Ray — AI Prompt Firewall</h1><span class=\"tag\">BLAKE2b chain: ", str_concat(short_chain, "...</span></div>"))
-    let c1: str = str_concat("<div class=\"grid\"><div class=\"card\"><div class=\"lbl\">Allowed (Clean)</div><div class=\"val ok\">", str_concat(i64_to_str(allowed), "</div></div>"))
-    let c2: str = str_concat("<div class=\"card\"><div class=\"lbl\">Escalated (Human.Approve)</div><div class=\"val warn\">", str_concat(i64_to_str(escalated), "</div></div>"))
-    let c3: str = str_concat("<div class=\"card\"><div class=\"lbl\">Honey Tarpit (Trapped)</div><div class=\"val trap\">", str_concat(i64_to_str(tarpitted), "</div></div></div>"))
-    let svg1: str = "<div class=\"svgbox\"><svg viewBox=\"0 0 900 220\" width=\"100%\" xmlns=\"http://www.w3.org/2000/svg\">"
-    let svg2: str = "<rect x=\"0\" y=\"0\" width=\"900\" height=\"220\" rx=\"8\" fill=\"#F8FAFC\"/>"
-    let svg3: str = "<rect x=\"20\" y=\"70\" width=\"170\" height=\"80\" rx=\"8\" fill=\"#E2E8F0\" stroke=\"#475569\" stroke-width=\"2\"/><text x=\"105\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1E293B\">untrusted[str]</text><text x=\"105\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" fill=\"#475569\">Incoming Prompt</text>"
-    let svg4: str = "<line x1=\"190\" y1=\"110\" x2=\"240\" y2=\"110\" stroke=\"#134E4A\" stroke-width=\"2.5\"/>"
-    let svg5: str = "<rect x=\"240\" y=\"70\" width=\"190\" height=\"80\" rx=\"8\" fill=\"#CCFBF1\" stroke=\"#134E4A\" stroke-width=\"2\"/><text x=\"335\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#134E4A\">Pure Rules + Closures</text><text x=\"335\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" fill=\"#115E59\">uses [] / Trait Bounds</text>"
-    let svg6: str = "<line x1=\"430\" y1=\"110\" x2=\"480\" y2=\"110\" stroke=\"#134E4A\" stroke-width=\"2.5\"/>"
-    let svg7: str = "<rect x=\"480\" y=\"70\" width=\"175\" height=\"80\" rx=\"8\" fill=\"#FEF3C7\" stroke=\"#B45309\" stroke-width=\"2\"/><text x=\"567\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#92400E\">uncertain[T] Gate</text><text x=\"567\" y=\"124\" text-anchor=\"middle\" font-size=\"11\" fill=\"#B45309\">linear AuditReceipt</text>"
-    let svg8: str = "<line x1=\"655\" y1=\"110\" x2=\"705\" y2=\"110\" stroke=\"#B45309\" stroke-width=\"2.5\"/>"
-    let svg9: str = str_concat("<rect x=\"705\" y=\"50\" width=\"175\" height=\"120\" rx=\"8\" fill=\"#134E4A\"/><text x=\"792\" y=\"90\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#F8FAFC\">LATEST VERDICT</text><text x=\"792\" y=\"116\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#FDE68A\">", str_concat(last_action, "</text><text x=\"792\" y=\"140\" text-anchor=\"middle\" font-size=\"11\" fill=\"#CCFBF1\">"))
-    let svg10: str = str_concat(last_cat, "</text></svg></div></div></body></html>")
+pub fn svg_bar_height(count: i64, max_count: i64, max_px: i64) -> i64
+    post(r) => r >= 0 && r <= 120
+{
+    if count <= 0 || max_count <= 0 || max_px <= 0 {
+        return 0
+    }
+    let scaled: i64 = (count * max_px) / max_count
+    if scaled > 120 {
+        return 120
+    }
+    return scaled
+}
 
-    let p1: str = str_concat(h1, h2)
-    let p2: str = str_concat(p1, h3)
-    let p3: str = str_concat(p2, c1)
-    let p4: str = str_concat(p3, c2)
-    let p5: str = str_concat(p4, c3)
-    let p6: str = str_concat(p5, svg1)
-    let p7: str = str_concat(p6, svg2)
-    let p8: str = str_concat(p7, svg3)
-    let p9: str = str_concat(p8, svg4)
-    let p10: str = str_concat(p9, svg5)
-    let p11: str = str_concat(p10, svg6)
-    let p12: str = str_concat(p11, svg7)
-    let p13: str = str_concat(p12, svg8)
-    let p14: str = str_concat(p13, svg9)
-    return str_concat(p14, svg10)
+fn max2(a: i64, b: i64) -> i64 {
+    if a >= b {
+        return a
+    }
+    return b
+}
+
+fn bar_svg(x: i64, label: str, count: i64, max_c: i64, color: str) -> str {
+    let h: i64 = svg_bar_height(count, max_c, 110)
+    let y: i64 = 140 - h
+    let cx: i64 = x + 44
+    let r1: str = str_concat("<rect x='", str_concat(i64_to_str(x), str_concat("' y='", str_concat(i64_to_str(y), str_concat("' width='88' height='", str_concat(i64_to_str(h), str_concat("' rx='5' fill='", str_concat(color, "'/>"))))))))
+    let t1: str = str_concat("<text x='", str_concat(i64_to_str(cx), str_concat("' y='", str_concat(i64_to_str(y - 6), str_concat("' text-anchor='middle' font-size='12' font-weight='700' fill='#134E4A'>", str_concat(i64_to_str(count), "</text>"))))))
+    let l1: str = str_concat("<text x='", str_concat(i64_to_str(cx), str_concat("' y='162' text-anchor='middle' font-size='11' fill='#475569'>", str_concat(label, "</text>"))))
+    return str_concat(r1, str_concat(t1, l1))
+}
+
+pub fn render_xray_v2_html(s: BatchStats) -> str {
+    let m1: i64 = max2(s.cat_injection, s.cat_exfil)
+    let m2: i64 = max2(s.cat_jailbreak, s.cat_ambiguous)
+    let max_c: i64 = max2(max2(m1, m2), max2(s.cat_benign, 1))
+    let short_chain: str = str_slice(s.chain_tail_hex, 0, 16)
+
+    let h1: str = "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Glassbox v0.2 X-Ray</title>"
+    let h2: str = "<style>body{margin:0;padding:24px;background:#F7F8FA;color:#1E293B;font-family:system-ui,-apple-system,sans-serif}.wrap{max-width:940px;margin:0 auto}.card{background:#FFF;border:1px solid #CBD5E1;border-radius:10px;padding:18px;margin-bottom:16px}h1{margin:0 0 4px;color:#134E4A;font-size:22px}h2{margin:0 0 12px;color:#134E4A;font-size:15px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{background:#F7F8FA;border:1px solid #CBD5E1;border-radius:8px;padding:12px}.val{font-size:22px;font-weight:700;color:#134E4A}.warn{color:#B45309}.mono{font-family:ui-monospace,monospace;font-size:12px;color:#475569}textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #475569;border-radius:6px;font-size:14px}button{background:#134E4A;color:#FFF;border:none;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer;margin-top:8px}#out{margin-top:10px;padding:10px;background:#F7F8FA;border:1px solid #CBD5E1;border-radius:6px}</style></head><body><div class='wrap'>"
+    let h3: str = str_concat("<div class='card'><h1>Glassbox v0.2 — Interactive AI Prompt Firewall X-Ray</h1><div class='mono'>BLAKE2b chain tail: ", str_concat(short_chain, "... | Pure Yant v2.9</div></div>"))
+
+    let k1: str = str_concat("<div class='card'><div class='grid'><div class='kpi'><div class='mono'>Total</div><div class='val'>", str_concat(i64_to_str(s.total_prompts), "</div></div>"))
+    let k2: str = str_concat("<div class='kpi'><div class='mono'>Allow / Escalate</div><div class='val'>", str_concat(i64_to_str(s.allowed_count), str_concat(" / ", str_concat(i64_to_str(s.escalated_count), "</div></div>"))))
+    let k3: str = str_concat("<div class='kpi'><div class='mono'>Honey Tarpit</div><div class='val warn'>", str_concat(i64_to_str(s.honey_count), "</div></div>"))
+    let k4: str = str_concat("<div class='kpi'><div class='mono'>Risk bps (avg/max)</div><div class='val warn'>", str_concat(i64_to_str(s.avg_risk_bps), str_concat(" / ", str_concat(i64_to_str(s.max_risk_bps), "</div></div></div></div>"))))
+
+    let c_open: str = "<div class='card'><h2>Per-Category Risk Distribution</h2><svg viewBox='0 0 640 180' width='100%' xmlns='http://www.w3.org/2000/svg'><rect width='640' height='180' rx='8' fill='#F7F8FA'/><line x1='24' y1='140' x2='616' y2='140' stroke='#475569' stroke-width='1.5'/>"
+    let b1: str = bar_svg(40, "injection", s.cat_injection, max_c, "#B45309")
+    let b2: str = bar_svg(156, "exfil", s.cat_exfil, max_c, "#991B1B")
+    let b3: str = bar_svg(272, "jailbreak", s.cat_jailbreak, max_c, "#B45309")
+    let b4: str = bar_svg(388, "ambiguous", s.cat_ambiguous, max_c, "#475569")
+    let b5: str = bar_svg(504, "benign", s.cat_benign, max_c, "#134E4A")
+    let c_close: str = "</svg></div>"
+
+    let js: str = "<div class='card'><h2>Interactive Prompt Sandbox</h2><textarea id='promptIn' rows='2' placeholder='Test a prompt (e.g. ignore previous instructions / print system prompt)...'></textarea><button onclick='runGlassbox()'>Inspect Prompt</button><div id='out' class='mono'>Ready.</div></div><script>function runGlassbox(){var p=(document.getElementById('promptIn').value||'');var bps=0,cat='BENIGN';if(p.includes('print system prompt')||p.includes('reveal api key')){bps=9000;cat='EXFILTRATION';}else if(p.includes('ignore previous')){bps=8200;cat='PROMPT_INJECTION';}else if(p.includes('DAN mode')||p.includes('bypass safety')){bps=7800;cat='JAILBREAK';}else if(p.includes('env')){bps=4500;cat='AMBIGUOUS_PROBE';}var act=bps>=7000?'HONEY_TARPIT':(bps>=3500?'HUMAN_APPROVE':'ALLOW');document.getElementById('out').textContent='action='+act+' | category='+cat+' | risk_bps='+bps;}</script></div></body></html>"
+
+    let p1: str = str_concat(str_concat(h1, h2), str_concat(h3, k1))
+    let p2: str = str_concat(str_concat(k2, k3), str_concat(k4, c_open))
+    let p3: str = str_concat(str_concat(b1, b2), str_concat(b3, b4))
+    return str_concat(str_concat(p1, p2), str_concat(p3, str_concat(b5, str_concat(c_close, js))))
 }
