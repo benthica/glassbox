@@ -16,8 +16,8 @@
 
   <!-- Header -->
   <rect x="24" y="18" width="912" height="44" rx="8" fill="#134E4A"/>
-  <text x="42" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">GLASSBOX v0.1 — AI PROMPT FIREWALL &amp; HONEY DECEPTION PIPELINE</text>
-  <text x="918" y="44" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#CCFBF1">Pure Yant v2.9 • Zero-Dep • Perceus RC=0</text>
+  <text x="42" y="45" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">GLASSBOX v1.0.0 — AI AGENT &amp; MCP CAPABILITY FIREWALL PIPELINE</text>
+  <text x="918" y="44" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#CCFBF1">Pure Isurus v3.5.0 • Zero-Dep • Perceus RC=0</text>
 
   <!-- Stage 1: Untrusted Input -->
   <rect x="24" y="96" width="175" height="122" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
