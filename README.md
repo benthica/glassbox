@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/glassbox_pipeline.svg" width="100%" alt="Glassbox — AI Agent & MCP Capability Firewall Pipeline">
+  <img src="assets/brand/banner.jpg" width="100%" alt="Glassbox banner">
 </p>
 
 <h1 align="center">Glassbox (<code>v1.0.0</code>)</h1>
@@ -13,6 +13,10 @@
 Glassbox intercepts incoming `untrusted[str]` prompts and **MCP JSON-RPC 2.0 `tools/call`** payloads before they can reach `Proc`, `FS`, or `Net`. It executes a fast deterministic `uses []` **micro-filter cascade** (weighted tool-tier + injection/exfiltration scoring), protects live credentials with `secret[str]` + constant-time `ct_eq` and `canary[str]` prompt-injection tripwires, escalates privileged invocations (`shell_exec`, `fs_write`, `net_post`) via `uncertain[str]` + `Human.Approve`, redirects attacks into a **Honey Tarpit** returning plausible JSON-RPC 2.0 decoys, and seals every single-use `linear struct AuditReceipt` into a **BLAKE2b-256** tamper-evident hash chain.
 
 ## Architecture (Pure Isurus Organs)
+
+<p align="center">
+  <img src="assets/glassbox_pipeline.svg" width="100%" alt="Glassbox — AI Agent & MCP Capability Firewall Pipeline">
+</p>
 
 | Module | Role &amp; Compiler Guarantee |
 | :--- | :--- |
