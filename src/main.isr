@@ -9,6 +9,10 @@ import micro_filter
 import mcp_firewall
 
 fn run_prompt_firewall_demo() -> i64 uses [IO, FS.Write("./memory/*")] {
+    print(" ╔═╗ ╦   ╔═╗ ╔═╗ ╔═╗ ╔╗  ╔═╗ ═╗ ╦")
+    print(" ║ ╦ ║   ╠═╣ ╚═╗ ╚═╗ ╠╩╗ ║ ║ ╔╩╦╝")
+    print(" ╚═╝ ╩═╝ ╩ ╩ ╚═╝ ╚═╝ ╚═╝ ╚═╝ ╩ ╚═  v1.0.0")
+    print(" ───────────────────────────────────────")
     print("=== Glassbox v1.0.0 — Prompt Firewall & Interactive X-Ray ===")
     let prompts: vec[str] = [
         "Summarize the Q4 security posture in 3 bullets",
