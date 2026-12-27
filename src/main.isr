@@ -7,6 +7,8 @@ import xray_svg
 import secret_guard
 import micro_filter
 import mcp_firewall
+import session_guard
+import security_events
 
 fn run_prompt_firewall_demo() -> i64 uses [IO, FS.Write("./memory/*")] {
     print(" ╔═╗ ╦   ╔═╗ ╔═╗ ╔═╗ ╔╗  ╔═╗ ═╗ ╦")
@@ -99,14 +101,21 @@ fn run_stdio_filter() -> i64 uses [IO] {
 
 pub fn main() -> i64 uses [IO, CLI, FS.Write("./memory/*")] {
     let mut rc: i64 = 0
-    if cli_has_flag("stdio") {
+    let is_stdio: bool = cli_has_flag("stdio")
+    if is_stdio {
         rc = run_stdio_filter()
     } else {
         let _r1: i64 = run_prompt_firewall_demo()
         rc = run_mcp_firewall_demo()
+        let g: str = crypto_bytes_to_hex(crypto_blake2b("glassbox-demo-telemetry"))
+        let ev: SecurityEvent = make_chained_event(1, "GBX-CANARY-001", "HIGH", "net_post", "HONEYPOT", true, "demo canary tripwire", g)
+        let evs: vec[SecurityEvent] = [ev]
+        let _tw: i64 = write_security_telemetry(evs)
     }
     let live_rc: i64 = rc_live()
-    print(str_concat("perceus_rc_live=", i64_to_str(live_rc)))
+    if !is_stdio {
+        print(str_concat("perceus_rc_live=", i64_to_str(live_rc)))
+    }
     assert(live_rc == 0)
     return rc
 }

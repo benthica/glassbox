@@ -1,0 +1,138 @@
+mod security_events
+
+pub struct SecurityEvent {
+    seq: i64,
+    rule_id: str,
+    severity: str,
+    tool: str,
+    action: str,
+    canary_tripped: bool,
+    detail: str,
+    prev_hash: str,
+    event_hash: str,
+}
+
+fn json_safe(s: str) -> str {
+    let s1: str = str_replace(s, "\\", "\\\\")
+    let s2: str = str_replace(s1, "\"", "\\\"")
+    return str_replace(s2, "\n", " ")
+}
+
+pub fn make_chained_event(
+    seq: i64,
+    rule_id: str,
+    severity: str,
+    tool: str,
+    action: str,
+    canary_tripped: bool,
+    detail: str,
+    prev_hash: str,
+) -> SecurityEvent {
+    let payload: str = str_concat(
+        str_concat(i64_to_str(seq), "|"),
+        str_concat(
+            str_concat(rule_id, "|"),
+            str_concat(
+                str_concat(tool, "|"),
+                str_concat(str_concat(action, "|"), str_concat(prev_hash, detail)),
+            ),
+        ),
+    )
+    let digest: str = crypto_bytes_to_hex(crypto_blake2b(payload))
+    return SecurityEvent {
+        seq: seq,
+        rule_id: rule_id,
+        severity: severity,
+        tool: tool,
+        action: action,
+        canary_tripped: canary_tripped,
+        detail: detail,
+        prev_hash: prev_hash,
+        event_hash: digest,
+    }
+}
+
+pub fn event_to_jsonl(ev: SecurityEvent) -> str {
+    let canary_str: str = if ev.canary_tripped { "true" } else { "false" }
+    let p1: str = str_concat("{\"seq\":", str_concat(i64_to_str(ev.seq), ",\"rule_id\":\""))
+    let p2: str = str_concat(json_safe(ev.rule_id), str_concat("\",\"severity\":\"", json_safe(ev.severity)))
+    let p3: str = str_concat("\",\"tool\":\"", str_concat(json_safe(ev.tool), "\",\"action\":\""))
+    let p4: str = str_concat(json_safe(ev.action), str_concat("\",\"canary_tripped\":", canary_str))
+    let p5: str = str_concat(",\"detail\":\"", str_concat(json_safe(ev.detail), "\",\"prev_hash\":\""))
+    let p6: str = str_concat(json_safe(ev.prev_hash), str_concat("\",\"event_hash\":\"", str_concat(json_safe(ev.event_hash), "\"}")))
+    return str_concat(str_concat(p1, p2), str_concat(str_concat(p3, p4), str_concat(p5, p6)))
+}
+
+pub fn render_sarif_210(events: vec[SecurityEvent]) -> str {
+    let mut results: str = ""
+    let mut first: bool = true
+    for ev in events {
+        if !first {
+            results = str_concat(results, ",")
+        }
+        first = false
+        let level: str = if str_eq(ev.severity, "HIGH") { "error" } else { "warning" }
+        let item: str = str_concat(
+            "{\"ruleId\":\"",
+            str_concat(
+                json_safe(ev.rule_id),
+                str_concat(
+                    "\",\"level\":\"",
+                    str_concat(
+                        level,
+                        str_concat(
+                            "\",\"message\":{\"text\":\"",
+                            str_concat(
+                                json_safe(ev.detail),
+                                str_concat(
+                                    "\"},\"properties\":{\"tool\":\"",
+                                    str_concat(
+                                        json_safe(ev.tool),
+                                        str_concat(
+                                            "\",\"eventHash\":\"",
+                                            str_concat(json_safe(ev.event_hash), "\"}}"),
+                                        ),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        results = str_concat(results, item)
+    }
+    let rules: str = "[{\"id\":\"GBX-CANARY-001\",\"shortDescription\":{\"text\":\"Canary tripwire triggered in MCP payload\"}},{\"id\":\"GBX-TAINT-002\",\"shortDescription\":{\"text\":\"Indirect prompt-injection taint blocked privileged tool\"}},{\"id\":\"GBX-BUDGET-003\",\"shortDescription\":{\"text\":\"Session capability budget exceeded\"}}]"
+    return str_concat(
+        "{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"version\":\"2.1.0\",\"runs\":[{\"tool\":{\"driver\":{\"name\":\"glassbox\",\"version\":\"1.0.0\",\"rules\":",
+        str_concat(rules, str_concat("}},\"results\":[", str_concat(results, "]}]"))),
+    )
+}
+
+pub fn write_security_telemetry(events: vec[SecurityEvent]) -> i64 uses [FS.Write("./memory/*")] {
+    let mut jsonl: str = ""
+    for ev in events {
+        jsonl = str_concat(jsonl, str_concat(event_to_jsonl(ev), "\n"))
+    }
+    let sarif: str = render_sarif_210(events)
+    let _w1: res[i64, str] = fs_write("./memory/glassbox_events.jsonl", jsonl)
+    let _w2: res[i64, str] = fs_write("./memory/glassbox.sarif.json", sarif)
+    return 0
+}
+
+@test
+fn test_security_events_hash_chain_and_sarif() -> i64 {
+    let g: str = crypto_bytes_to_hex(crypto_blake2b("glassbox-events-genesis"))
+    let e1: SecurityEvent = make_chained_event(1, "GBX-TAINT-002", "HIGH", "shell_exec", "BLOCK_TAINTED", false, "tainted tool call blocked", g)
+    let e2: SecurityEvent = make_chained_event(2, "GBX-CANARY-001", "HIGH", "net_post", "HONEYPOT", true, "canary token detected", e1.event_hash)
+    assert(str_eq(e2.prev_hash, e1.event_hash))
+    assert(!str_eq(e1.event_hash, e2.event_hash))
+    let line: str = event_to_jsonl(e2)
+    assert(str_contains(line, "\"canary_tripped\":true"))
+    let evs: vec[SecurityEvent] = [e1, e2]
+    let sarif: str = render_sarif_210(evs)
+    assert(str_contains(sarif, "\"version\":\"2.1.0\""))
+    assert(str_contains(sarif, "GBX-CANARY-001"))
+    assert(str_contains(sarif, "GBX-TAINT-002"))
+    return 0
+}
